@@ -1,0 +1,160 @@
+services:
+  web:
+    build:
+      context: ./backend
+    container_name: web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - student_data:/app/data
+    env_file:
+      - ./backend/.env
+    environment:
+      APP_INSTANCE: web
+      WATCHFILES_FORCE_POLLING: "true"
+    networks:
+      default:
+        aliases:
+          - backend
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  web_replica:
+    build:
+      context: ./backend
+    container_name: web_replica
+    restart: unless-stopped
+    volumes:
+      - ./backend/app:/app/app
+      - student_data:/app/data
+    env_file:
+      - ./backend/.env
+    environment:
+      APP_INSTANCE: web_replica
+      WATCHFILES_FORCE_POLLING: "true"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.js:/app/vite.config.js
+    depends_on:
+      web:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:stable-alpine
+    container_name: nginx
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+      web_replica:
+        condition: service_healthy
+      frontend:
+        condition: service_started
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - wget -q -O - http://127.0.0.1/api/health
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  sqlite_backup:
+    image: python:3.12-slim
+    container_name: sqlite_backup
+    restart: unless-stopped
+    command:
+      - python
+      - -u
+      - /backup/sqlite_backup.py
+    environment:
+      DB_PATH: /data/smart_student.db
+      BACKUP_DIR: /backups
+      BACKUP_INTERVAL_SECONDS: "3600"
+      KEEP_BACKUPS: "24"
+    volumes:
+      - student_data:/data:ro
+      - student_backups:/backups
+      - ./infrastructure/sqlite_backup.py:/backup/sqlite_backup.py:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - /backup/sqlite_backup.py
+        - --healthcheck
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command:
+      - tunnel
+      - --no-autoupdate
+      - --protocol
+      - http2
+      - --metrics
+      - 0.0.0.0:2000
+      - --url
+      - http://nginx:80
+    depends_on:
+      nginx:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - cloudflared
+        - tunnel
+        - --metrics
+        - 127.0.0.1:2000
+        - ready
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+volumes:
+  student_data:
+  student_backups:
+
+networks:
+  default:
