@@ -1,0 +1,37 @@
+.study-plan-steps {
+  display: grid;
+  margin: 0;
+  padding-inline-start: 24px;
+}
+
+.study-plan-steps > li {
+  padding: 13px 5px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.study-plan-steps label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.study-plan-steps input {
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  margin: 2px 0 0;
+  accent-color: var(--mint);
+}
+
+.study-plan-steps input:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.study-plan-steps input:checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+}

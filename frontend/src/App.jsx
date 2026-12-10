@@ -2,6 +2,7 @@ import React from "react";
 import {
   BrowserRouter,
   Navigate,
+  Outlet,
   Route,
   Routes,
 } from "react-router-dom";
@@ -27,6 +28,9 @@ import Tutor from "./pages/Tutor/Tutor";
 import TutorStart from "./pages/Tutor/TutorStart";
 import TutorChat from "./pages/Tutor/TutorChat";
 import Questionnaire from "./pages/Questionnaire/Questionnaire";
+import Career from "./pages/Career/Career";
+import StudyPlan from "./pages/StudyPlan/StudyPlan";
+import AdminPanel from "./pages/Admin/AdminPanel";
 
 function RequireAuth({ children }) {
   const { user } = useAuth();
@@ -49,6 +53,7 @@ function AccountLayout() {
 
   if (user.role === "student") return <StudentLayout />;
   if (user.role === "teacher") return <TeacherLayout />;
+  if (user.role === "admin") return <Outlet />;
 
   return <Account />;
 }
@@ -56,9 +61,10 @@ function AccountLayout() {
 function AccountOverview() {
   const { user } = useAuth();
 
-  return user.role === "teacher"
-    ? <TeacherDashboard />
-    : <Dashboard />;
+  if (user.role === "admin") return <AdminPanel />;
+  if (user.role === "teacher") return <TeacherDashboard />;
+
+  return <Dashboard />;
 }
 
 function AppRoutes() {
@@ -116,6 +122,24 @@ function AppRoutes() {
           element={
             <RoleOnly role="student">
               <Questionnaire />
+            </RoleOnly>
+          }
+        />
+
+        <Route
+          path="career"
+          element={
+            <RoleOnly role="student">
+              <Career />
+            </RoleOnly>
+          }
+        />
+
+        <Route
+          path="study-plan"
+          element={
+            <RoleOnly role="student">
+              <StudyPlan />
             </RoleOnly>
           }
         />

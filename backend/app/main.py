@@ -5,6 +5,8 @@ from app.routers.assignments import router as assignments_router
 from app.routers.tutor import router as tutor_router
 from app.routers.questionnaire import router as questionnaire_router
 from app.routers.career import router as career_router
+from app.routers.study_plan import router as study_plan_router
+from app.routers.admin import router as admin_router
 
 import fcntl
 import os
@@ -81,6 +83,8 @@ app.include_router(assignments_router)
 app.include_router(tutor_router)
 app.include_router(questionnaire_router)
 app.include_router(career_router)
+app.include_router(study_plan_router)
+app.include_router(admin_router)
 
 @app.get("/api/health", tags=["Жүйе"])
 def health():

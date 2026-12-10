@@ -143,9 +143,15 @@ export default function Dashboard() {
       <section className="ws-panel">
         <div className="ws-panel-heading">
           <h3>Қызығушылықтарым</h3>
-          <Link className="ws-inline-link" to="/account/profile">
-            Толықтыру ↗
-          </Link>
+          <div className="ws-form-actions">
+            <Link to="/account/profile" className="ws-button">
+              Профильді толықтыру ↗
+            </Link>
+
+            <Link to="/account/career" className="ws-secondary-button">
+              Мансап ұсыныстарын көру
+            </Link>
+          </div>
         </div>
 
         {profile.interests.length > 0 ? (

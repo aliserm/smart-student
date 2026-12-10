@@ -4,20 +4,19 @@ import {
   NavLink,
   Outlet,
   useLocation,
+  useMatch,
 } from "react-router-dom";
 
 import { useAuth } from "../context/AuthContext";
 import { api } from "../services/api";
 import "./Workspace.css";
 
-const upcoming = [
-  ["↗", "Мансап навигаторы"],
-  ["☷", "Оқу жоспары"],
-];
 
 export default function StudentLayout() {
   const { user, logout, retry: refreshSession } = useAuth();
   const location = useLocation();
+  const isCareer = useMatch("/account/career");
+  const isStudyPlan = useMatch("/account/study-plan");
 
   const [profile, setProfile] = useState(null);
   const [status, setStatus] = useState("loading");
@@ -112,20 +111,14 @@ export default function StudentLayout() {
           <NavLink to="/account/questionnaire">
             <span aria-hidden="true">✓</span> Сауалнама
           </NavLink>
+          <NavLink to="/account/career">
+            <span aria-hidden="true">↗</span> Мансап навигаторы
+          </NavLink>
+          <NavLink to="/account/study-plan">
+            <span aria-hidden="true">☷</span> Оқу жоспары
+          </NavLink>
         </nav>
 
-        <div className="ws-upcoming">
-          <span className="ws-nav-label">АЛДАҒЫ МҮМКІНДІКТЕР</span>
-
-          {upcoming.map(([icon, title]) => (
-            <div className="ws-coming-item" key={title}>
-              <span aria-hidden="true">{icon}</span>
-              <span>{title}</span>
-            </div>
-          ))}
-
-          <p>Бұл бөлімдер әзірге қолжетімсіз.</p>
-        </div>
 
         <div className="ws-sidebar-bottom">
           <div className="ws-user">
@@ -167,7 +160,11 @@ export default function StudentLayout() {
                     ? "AI тәлімгер"
                     : isQuestionnaire
                       ? "Қызығушылық сауалнамасы"
-                      : "Жеке кабинет"}
+                      : isCareer
+                        ? "Мансап навигаторы"
+                        : isStudyPlan
+                          ? "Оқу жоспары"
+                          : "Жеке кабинет"}
             </h1>
           </div>
 
